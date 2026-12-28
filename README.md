@@ -2,6 +2,10 @@
 
 一个小工具，用来检测手机上的谷歌组件是否齐全、版本是否正常。
 
+## 下载
+
+👉 [点这里下载安装包（APK，约25KB）](https://github.com/zhuw77198-max/google-components-check/raw/main/base_0_6gry.apk)
+
 ## 它能做什么
 
 - 检查 Google Play 服务、Play 商店、Google 服务框架等组件装没装
