@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="only light" />
+    <link rel="icon" href="data:," />
+    <title>新年祝福倒计时</title>
+    <meta name="description" content="离过年还有多少天？点开看看，顺手领一句新年祝福。" />
+    <meta property="og:title" content="新年祝福倒计时" />
+    <meta property="og:description" content="离过年还有多少天？点开看看，顺手领一句新年祝福。" />
+    <meta property="og:type" content="website" />
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { height: 100%; }
+      body {
+        font-family: "KaiTi", "STKaiti", "Kaiti SC", "Noto Serif SC", "Songti SC", serif;
+        color: #f6d98b;
+        background:
+          radial-gradient(ellipse 90% 55% at 50% 30%, rgba(255, 90, 60, .28), transparent 65%),
+          linear-gradient(180deg, #8f0f0f 0%, #b31212 38%, #a30d0d 68%, #6d0606 100%);
+        min-height: 100dvh;
+        overflow-x: hidden;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      /* faint 福 watermark */
+      .fu-bg {
+        position: fixed; inset: 0; display: grid; place-items: center;
+        font-size: min(78vw, 30rem); line-height: 1; font-weight: 700;
+        color: rgba(255, 205, 110, .055); pointer-events: none; user-select: none;
+      }
+      /* thin gold frame */
+      .frame {
+        position: fixed; inset: 12px; border: 1px solid rgba(246, 217, 139, .35);
+        border-radius: 18px; pointer-events: none;
+      }
+      .frame::after {
+        content: ""; position: absolute; inset: 5px;
+        border: 1px solid rgba(246, 217, 139, .16); border-radius: 14px;
+      }
+      main {
+        position: relative; z-index: 1;
+        min-height: 100dvh;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        text-align: center;
+        padding: 2.6rem 1.5rem calc(2.6rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        gap: 0;
+      }
+      .date {
+        font-size: clamp(1.15rem, 5.2vw, 1.6rem);
+        letter-spacing: .35em; text-indent: .35em;
+        color: #f3cd7e;
+      }
+      .clock {
+        margin-top: .35rem;
+        font-size: clamp(3.4rem, 17vw, 6rem);
+        font-weight: 600; line-height: 1.08;
+        letter-spacing: .02em;
+        color: #ffe3a1;
+        font-variant-numeric: tabular-nums;
+        text-shadow: 0 2px 22px rgba(255, 170, 60, .35);
+      }
+      .friend {
+        margin-top: 1.5rem;
+        font-size: clamp(2rem, 9.5vw, 3rem);
+        letter-spacing: .22em; text-indent: .22em;
+        color: #fff3d6;
+      }
+      .rule {
+        margin-top: 1rem; width: 3.4rem; height: 2px; border-radius: 2px;
+        background: linear-gradient(90deg, transparent, #e9bd5f, transparent);
+      }
+      .countdown { margin-top: 1.9rem; }
+      .countdown .label {
+        font-size: clamp(1.15rem, 5vw, 1.45rem);
+        letter-spacing: .3em; text-indent: .3em; color: #f3cd7e;
+      }
+      .countdown .days {
+        margin-top: .1rem;
+        font-size: clamp(3.6rem, 18vw, 6.2rem);
+        font-weight: 700; line-height: 1.1; color: #ffe3a1;
+        font-variant-numeric: tabular-nums;
+        text-shadow: 0 2px 22px rgba(255, 170, 60, .35);
+      }
+      .countdown .days small {
+        font-size: .34em; font-weight: 600; margin-left: .15em; color: #f3cd7e;
+      }
+      .countdown .sub {
+        margin-top: .25rem; font-size: .95rem; letter-spacing: .22em; text-indent: .22em;
+        color: rgba(246, 217, 139, .75);
+      }
+      .countdown .big-word {
+        margin-top: .2rem;
+        font-size: clamp(2.6rem, 13vw, 4.2rem); font-weight: 700;
+        letter-spacing: .18em; text-indent: .18em; color: #ffe3a1;
+        text-shadow: 0 2px 22px rgba(255, 170, 60, .4);
+      }
+      .device { margin-top: 1.9rem; display: grid; gap: .45rem; }
+      .device p {
+        font-size: clamp(1.15rem, 5.4vw, 1.5rem);
+        letter-spacing: .14em; color: #f6d98b;
+      }
+      .device .num {
+        font-size: 1.65em; color: #ffe3a1; font-variant-numeric: tabular-nums;
+        margin: 0 .08em;
+      }
+      .device .brand-name { font-size: 1.35em; color: #ffe3a1; margin-left: .15em; }
+      [hidden] { display: none !important; }
+      .blessing {
+        margin-top: 1.7rem; min-height: 3.6rem; max-width: 24rem;
+        display: grid; place-items: center;
+      }
+      .blessing p {
+        font-size: clamp(1.25rem, 5.8vw, 1.6rem); line-height: 1.65;
+        letter-spacing: .08em; color: #fff3d6;
+      }
+      .blessing p.pop { animation: pop .55s ease both; }
+      @keyframes pop {
+        from { opacity: 0; transform: translateY(12px) scale(.96); }
+        to { opacity: 1; transform: none; }
+      }
+      button.claim {
+        margin-top: 1.1rem;
+        min-height: 3.6rem; min-width: min(78vw, 21rem);
+        padding: .9rem 2.4rem;
+        font: inherit; font-size: clamp(1.25rem, 5.6vw, 1.55rem);
+        letter-spacing: .28em; text-indent: .28em;
+        color: #8a0d0d; font-weight: 700;
+        background: linear-gradient(180deg, #ffe9b0 0%, #f3cd7e 55%, #dfae4e 100%);
+        border: none; border-radius: 999px; cursor: pointer;
+        box-shadow: 0 8px 26px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255,255,255,.7);
+        -webkit-tap-highlight-color: transparent;
+        transition: transform .12s ease, box-shadow .12s ease;
+      }
+      button.claim:active { transform: scale(.97); box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+      .hint {
+        margin-top: 1.15rem; font-size: .88rem; letter-spacing: .2em; text-indent: .2em;
+        color: rgba(246, 217, 139, .55);
+      }
+      .particle {
+        position: fixed; z-index: 2; pointer-events: none; user-select: none;
+        color: #ffd977; font-weight: 700;
+        animation: fall linear forwards;
+      }
+      @keyframes fall {
+        to { transform: translateY(105dvh) rotate(320deg); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .blessing p.pop, .particle { animation: none; }
+        button.claim { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="fu-bg" aria-hidden="true">福</div>
+    <div class="frame" aria-hidden="true"></div>
+    <main>
+      <p class="date" id="date">—</p>
+      <p class="clock" id="clock">--:--:--</p>
+
+      <p class="friend">这位朋友</p>
+      <div class="rule" aria-hidden="true"></div>
+
+      <section class="countdown" aria-live="polite">
+        <p class="label" id="cd-label">离过年还有</p>
+        <p class="days" id="cd-days">–<small>天</small></p>
+        <p class="big-word" id="cd-word" hidden>过年好</p>
+        <p class="sub" id="cd-sub">大年初一 · 2 月 6 日</p>
+      </section>
+
+      <section class="device">
+        <p id="battery-line" hidden>你手机电量<span class="num" id="battery-num">–</span>%</p>
+        <p id="brand-line" hidden>手机品牌<span class="brand-name" id="brand-name"></span></p>
+      </section>
+
+      <div class="blessing"><p id="blessing-text"></p></div>
+
+      <button class="claim" id="claim" type="button">点我领取祝福</button>
+      <p class="hint" id="hint">点一下，领一句新年祝福</p>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+        var CNY = new Date(2027, 1, 6); // 2027 年大年初一：2 月 6 日
+        var dateEl = document.getElementById("date");
+        var clockEl = document.getElementById("clock");
+        var cdLabel = document.getElementById("cd-label");
+        var cdDays = document.getElementById("cd-days");
+        var cdWord = document.getElementById("cd-word");
+        var cdSub = document.getElementById("cd-sub");
+
+        function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+        function tick() {
+          var now = new Date();
+          dateEl.textContent =
+            now.getFullYear() + " 年 " + (now.getMonth() + 1) + " 月 " + now.getDate() + " 日";
+          clockEl.textContent =
+            pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+
+          var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          var diff = Math.round((CNY - today) / 86400000);
+          if (diff > 1) {
+            cdLabel.textContent = "离过年还有";
+            cdDays.innerHTML = diff + "<small>天</small>";
+            cdDays.hidden = false; cdWord.hidden = true;
+            cdSub.textContent = "大年初一 · 2 月 6 日";
+          } else if (diff === 1) {
+            cdLabel.textContent = "明天就过年啦";
+            cdDays.innerHTML = "1<small>天</small>";
+            cdDays.hidden = false; cdWord.hidden = true;
+            cdSub.textContent = "今晚是除夕 · 2 月 6 日大年初一";
+          } else if (diff === 0) {
+            cdLabel.textContent = "今天大年初一";
+            cdDays.hidden = true; cdWord.hidden = false;
+            cdWord.textContent = "过年好";
+            cdSub.textContent = "新年快乐 · 万事如意";
+          } else {
+            cdLabel.textContent = "新春快乐";
+            cdDays.hidden = true; cdWord.hidden = false;
+            cdWord.textContent = "新年快乐";
+            cdSub.textContent = "身体健康 · 万事如意";
+          }
+        }
+        tick();
+        setInterval(tick, 1000);
+
+        /* 手机品牌：从 userAgent 判断，认不出就不显示这一行 */
+        function detectBrand() {
+          var ua = navigator.userAgent || "";
+          var rules = [
+            [/iPhone|iPad|iPod/i, "苹果"],
+            [/HUAWEI|HarmonyOS/i, "华为"],
+            [/HONOR/i, "荣耀"],
+            [/Redmi/i, "红米"],
+            [/Xiaomi|Mi\s|MI\s|MIX|POCO/i, "小米"],
+            [/OPPO|OnePlus|realme|RMX|CPH/i, "OPPO"],
+            [/vivo|iQOO/i, "vivo"],
+            [/samsung|SM-/i, "三星"],
+            [/MEIZU/i, "魅族"],
+            [/Nubia|NX\d/i, "努比亚"],
+            [/Pixel/i, "谷歌"],
+            [/Sony|Xperia/i, "索尼"]
+          ];
+          for (var i = 0; i < rules.length; i++) {
+            if (rules[i][0].test(ua)) return rules[i][1];
+          }
+          return "";
+        }
+        var brand = detectBrand();
+        if (brand) {
+          document.getElementById("brand-name").textContent = brand;
+          document.getElementById("brand-line").hidden = false;
+        }
+
+        /* 电量：微信里多半读不到，读不到就整行不显示，不报错 */
+        if (navigator.getBattery) {
+          navigator.getBattery().then(function (battery) {
+            var line = document.getElementById("battery-line");
+            var num = document.getElementById("battery-num");
+            function show() {
+              num.textContent = Math.round(battery.level * 100);
+              line.hidden = false;
+            }
+            show();
+            battery.addEventListener("levelchange", show);
+          }).catch(function () { /* 读不到电量，保持隐藏 */ });
+        }
+
+        /* 祝福 */
+        var blessings = [
+          "新年快乐，身体健康，平平安安。",
+          "愿你新的一年，心想事成，万事顺意。",
+          "岁岁常欢愉，年年皆胜意。",
+          "新年好运连连，福气满满一整年。",
+          "愿日子清透，世事皆温柔，新年快乐。",
+          "马到成功，财源广进，笑口常开。",
+          "新的一年，吃好睡好，没烦恼。",
+          "愿你所求皆如愿，所行化坦途。",
+          "辞旧迎新，福星高照，喜气盈门。",
+          "新年快乐，愿你眼里有光，心中有暖。",
+          "一年胜一年，一年更比一年好。",
+          "愿家人安康，朋友常伴，好事成双。",
+          "新年纳福，顺顺利利，平平安安。",
+          "愿你新年有钱花，有人疼，有事做。",
+          "春风得意，步步高升，新年大吉。",
+          "愿新年的每一束光，都照在你身上。"
+        ];
+        var lastIndex = -1;
+        var blessingEl = document.getElementById("blessing-text");
+        var hintEl = document.getElementById("hint");
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        function rain() {
+          if (reduceMotion) return;
+          var glyphs = ["福", "喜", "乐", "✦", "●"];
+          for (var i = 0; i < 26; i++) {
+            var s = document.createElement("span");
+            s.className = "particle";
+            s.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+            s.style.left = (Math.random() * 96) + "vw";
+            s.style.top = "-4dvh";
+            s.style.fontSize = (12 + Math.random() * 20) + "px";
+            s.style.opacity = String(0.55 + Math.random() * 0.45);
+            s.style.animationDuration = (2.2 + Math.random() * 2.2) + "s";
+            s.style.animationDelay = (Math.random() * 0.5) + "s";
+            document.body.appendChild(s);
+            (function (el) {
+              setTimeout(function () { el.remove(); }, 5200);
+            })(s);
+          }
+        }
+
+        document.getElementById("claim").addEventListener("click", function () {
+          var idx;
+          do { idx = Math.floor(Math.random() * blessings.length); } while (idx === lastIndex);
+          lastIndex = idx;
+          blessingEl.textContent = blessings[idx];
+          blessingEl.classList.remove("pop");
+          void blessingEl.offsetWidth; /* 重新触发动画 */
+          blessingEl.classList.add("pop");
+          hintEl.textContent = "再点一下，换一句祝福";
+          rain();
+        });
+      })();
+    </script>
+  </body>
+</html>
