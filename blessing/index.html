@@ -149,12 +149,32 @@
         .blessing p.pop, .particle { animation: none; }
         button.claim { transition: none; }
       }
-    </style>
+    
+      .couplet{position:fixed;top:9%;z-index:1;width:2.1rem;padding:.9rem 0;text-align:center;
+        background:linear-gradient(180deg,#d81f1f,#a30d0d);border:2px solid #f3cd7e;border-radius:6px;
+        color:#ffe9b0;font-size:1.35rem;font-weight:700;line-height:1.9;letter-spacing:.1em;
+        box-shadow:0 4px 18px rgba(0,0,0,.4)}
+      .couplet.left{left:10px}.couplet.right{right:10px}
+      .cracker{position:fixed;top:0;z-index:1;font-size:1.5rem;line-height:1.15;text-align:center;pointer-events:none}
+      .cracker.left{left:52px}.cracker.right{right:52px}
+      body{background:
+        radial-gradient(circle at 15% 12%,rgba(255,215,110,.5) 0 3px,transparent 7px),
+        radial-gradient(circle at 85% 20%,rgba(255,215,110,.55) 0 3px,transparent 7px),
+        radial-gradient(circle at 25% 78%,rgba(255,215,110,.4) 0 2px,transparent 6px),
+        radial-gradient(circle at 78% 68%,rgba(255,215,110,.45) 0 3px,transparent 7px),
+        radial-gradient(circle at 50% 8%,rgba(255,230,160,.35) 0 2px,transparent 6px),
+        radial-gradient(ellipse 95% 60% at 50% 28%,rgba(255,170,60,.45),transparent 65%),
+        linear-gradient(180deg,#a81212 0%,#c91818 38%,#b31212 68%,#7d0808 100%)}
+</style>
   <meta property="og:image" content="https://zhuw77198-max.github.io/google-components-check/blessing/cover.png" />
 </head>
   <body>
     <div class="fu-bg" aria-hidden="true">福</div>
     <div class="frame" aria-hidden="true"></div>
+    <div class="couplet left" aria-hidden="true">新<br>春<br>大<br>吉</div>
+    <div class="couplet right" aria-hidden="true">万<br>事<br>如<br>意</div>
+    <div class="cracker left" aria-hidden="true">🧨<br>🧨<br>🧨</div>
+    <div class="cracker right" aria-hidden="true">🧨<br>🧨<br>🧨</div>
     <main>
       <p class="date" id="date">—</p>
       <p class="clock" id="clock">--:--:--</p>
